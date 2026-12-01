@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kei Pod</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one dark instrument-panel column; the gauge face is the hero, sections read top to bottom like a build log. */
+:root {
+  --bg: #111214;
+  --panel: #191b1f;
+  --line: #2a2d33;
+  --fg: #f3f0ea;
+  --muted: #a3a7ae;
+  --amber: #f29a2e;
+  --green: #5cc98f;
+  --display: "Archivo Black", "Arial Black", Arial, sans-serif;
+  --body: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(26px, 4vw, 34px); }
+h3 { font-size: 19px; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--amber); }
+.label { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.muted { color: var(--muted); }
+section { display: grid; gap: 22px; }
+.stack { display: grid; gap: 14px; }
+img { display: block; max-width: 100%; height: auto; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+.hero .logo { width: min(340px, 100%); }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); }
+.hero h1 em { font-style: normal; color: var(--amber); }
+.dial { border-radius: 50%; width: 100%; max-width: 380px; justify-self: center; box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(242,154,46,.35); }
+
+/* two gauge faces */
+.faces { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.faces figure { margin: 0; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.faces img { border-radius: 50%; width: 100%; max-width: 300px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 46ch; }
+
+/* parts */
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.part .label { color: var(--muted); }
+.wide { grid-column: 1 / -1; }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.shots figure { margin: 0; display: grid; gap: 8px; }
+.shots img { border-radius: 10px; background: #fff; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.shots img.dark { background: #000; }
+
+/* team */
+.team { width: 100%; border-collapse: collapse; font-size: 16px; }
+.team th, .team td { text-align: left; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.team th { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.team td:first-child { font-family: var(--display); white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.flow .part { border-left: 3px solid var(--amber); }
+
+/* status */
+.status { display: grid; gap: 0; }
+.row { display: grid; grid-template-columns: 128px 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.row:first-child { border-top: 1px solid var(--line); }
+.chip { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; justify-self: start; white-space: nowrap; }
+.chip.done { color: var(--green); }
+.chip.work { color: var(--amber); }
+.chip.next { color: var(--muted); }
+.row strong { font-weight: 600; }
+
+/* numbers */
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fig { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 4px; }
+.fig b { font-family: var(--display); font-weight: 400; font-size: 34px; color: var(--amber); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fig span { font-size: 15px; color: var(--muted); }
+
+/* lessons */
+.lessons { display: grid; gap: 16px; }
+.lesson { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 10px; }
+.lesson.key { border-color: var(--amber); }
+
+footer { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 24px; }
+footer img { width: 190px; border-radius: 8px; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { gap: 56px; padding-block: 28px 56px; }
+  .hero, .faces, .parts, .flow, .figs { grid-template-columns: 1fr; }
+  .shots { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 8px; }
+  .dial { max-width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="stack">
+      <img class="logo" src="logo.svg" alt="Kei Pod logo: a gauge dial with a turn arrow, and the words Kei Pod">
+      <h1>A round gauge that puts <em>CarPlay directions</em> in a 1992 mini truck.</h1>
+      <p class="muted">Kei Pod is a small round screen that fits a standard 52 mm gauge pod. It shows the next turn from your iPhone's maps, what's playing, and gauges like speed, tilt and G-force. This page explains why Joe is building it, what's inside, how it's being made, and where it stands.</p>
+      <p class="label">Status as of December 1, 2026</p>
+    </div>
+    <img class="dial" src="turn.png" alt="The round gauge showing an amber right-turn arrow, 0.7 miles to go, onto Lake Shore Dr">
+  </header>
+
+  <section>
+    <div class="label">Why</div>
+    <h2>A tiny truck with no room for a screen</h2>
+    <div class="stack">
+      <p>Joe drives a 1992 Subaru Sambar, a Japanese kei truck. Kei trucks are built to Japan's smallest vehicle class, and the dashboard is tiny. There is no space for a modern touchscreen, the original radio slot is small, and a phone clipped to the dash blocks the view and slides around.</p>
+      <p>What Joe wanted while driving was simple: the next turn, the song, and a few gauges, where his eyes already go. The truck is too old for the plug-in diagnostic port newer cars have, so the readings have to come from the gauge itself.</p>
+      <p>The idea is a single round screen in a 52 mm gauge pod, the same size as an aftermarket boost or temperature gauge, that shows CarPlay turn arrows from the iPhone without a big screen in the dash. Music and voice directions still play through the truck's own Bluetooth stereo.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">The gauge face</div>
+    <h2>One circle, eight pages</h2>
+    <div class="faces">
+      <figure>
+        <img src="turn.png" alt="Directions page: right-turn arrow, 0.7 mi, road name and time to destination">
+        <figcaption>Directions: the next turn as a large arrow, the distance counting down, the road name, and time and miles to go. The ring fills as the turn gets closer.</figcaption>
+      </figure>
+      <figure>
+        <img src="music.png" alt="Music page: song title, artist, time played and left, and previous, pause and next buttons">
+        <figcaption>Music: what's playing, with previous, pause and next buttons. A banner drops in from the top before a turn.</figcaption>
+      </figure>
+    </div>
+    <p class="muted">Pages, in order: Speed, Directions, Music, Clock, Trip, Tilt, G-force, Oil. Tap the left side to go back, tap the centre or right to go forward, or swipe. The two faces above are drawn by the bench test program with sample data, not photographed from the truck.</p>
+  </section>
+
+  <section>
+    <div class="label">What it is</div>
+    <h2>Four parts, about the size of a deck of cards behind the dash</h2>
+    <div class="parts">
+      <div class="part">
+        <span class="label">In the gauge pod</span>
+        <h3>Round touch screen</h3>
+        <p>A 1.75-inch round touch display, 466 by 466 pixels, with its own small processor and GPS. It draws every page itself and only needs data from the box behind the dash, over four wires.</p>
+      </div>
+      <div class="part">
+        <span class="label">Behind the dash</span>
+        <h3>Raspberry Pi Zero 2 W</h3>
+        <p>A tiny computer, about the size of a stick of gum. It reads the directions and music details coming from the phone and passes them to the screen.</p>
+      </div>
+      <div class="part">
+        <span class="label">Behind the dash</span>
+        <h3>Wireless CarPlay adapter</h3>
+        <p>An off-the-shelf adapter that the iPhone treats as a CarPlay car. The phone sends it the turn directions and song details, and the Pi reads them.</p>
+      </div>
+      <div class="part">
+        <span class="label">Power</span>
+        <h3>Truck power, with a delay-off timer</h3>
+        <p>A fused tap on key-on power, a 12 V to 5 V converter, and a timer that keeps the gauge on for about ten minutes after the key is off, so a quick stop doesn't mean waiting for it to start up again.</p>
+      </div>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="case-v5.png" alt="3D model of the two-board case: open, closed and with the lid lifted, showing the adapter board, the Pi, the fan and the sticker recess">
+        <figcaption>The current case design (version 5): both boards side by side, a small fan in the lid, and a recess for the Kei Pod sticker.</figcaption>
+      </figure>
+      <figure>
+        <img src="case-stacked.png" alt="3D model of a stacked case concept with the Pi mounted above the adapter board">
+        <figcaption>A stacked idea Joe raised on December 1: the Pi above the adapter, for a case about 38% smaller in footprint. A picture only so far.</figcaption>
+      </figure>
+      <figure>
+        <img class="dark" src="pod-mount.png" alt="3D model of the round gauge pod back ring with a mount for the GPS antenna">
+        <figcaption>The pod's back ring and GPS antenna mount, 3D printed.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">How it's made</div>
+    <h2>One person directing, a team of AI agents doing the work</h2>
+    <div class="stack">
+      <p>Joe is not an engineer. He decides what gets built and how it should behave, and checks the results with his own hands: printing parts, soldering, taking photos and meter readings. The engineering, the code, the 3D models and the research are done by AI agents (Claude), each in a fixed role with a fixed name, so Joe always knows who owns what.</p>
+    </div>
+    <div class="scroll">
+      <table class="team">
+        <thead><tr><th>Name</th><th>Owns</th></tr></thead>
+        <tbody>
+          <tr><td>Leo</td><td>Project manager. The build order, where things stand, and routing each question to the right teammate.</td></tr>
+          <tr><td>Adam</td><td>The CarPlay adapter only. It is the one part that can't be replaced quickly, so it gets a dedicated owner.</td></tr>
+          <tr><td>Bea</td><td>Brand and kit: the logo, the stickers, and the plan for selling it as a kit.</td></tr>
+          <tr><td>Chase</td><td>The case and every 3D-printed part.</td></tr>
+          <tr><td>Delilah</td><td>Deliveries: what to buy, whether a listing is the right part, what has arrived.</td></tr>
+          <tr><td>Greg</td><td>Gauge software, on the Pi and on the round screen.</td></tr>
+          <tr><td>Felix</td><td>Wiring and power. Nothing gets powered until he has checked Joe's photos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="flow">
+      <div class="part"><span class="label">Question</span><p>A question goes to the role that owns it. Joe answers in that teammate's thread.</p></div>
+      <div class="part"><span class="label">Proposal</span><p>The teammate works it out with Joe and sends a proposal to Leo. It isn't the plan yet.</p></div>
+      <div class="part"><span class="label">Check</span><p>Leo checks it with every role it touches. Only then does it go into the build plan.</p></div>
+    </div>
+    <div class="stack">
+      <p>It works, but it is not hands-off. Early on the lead agent did other roles' work himself, and Joe had to correct that. Agents also reach wrong conclusions: one declared a new board faulty before finding the real cause (see the Wi-Fi lesson below). The habit that matters most is making every agent prove a claim (run it, photograph it, measure it) before calling anything done.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Where it stands</div>
+    <h2>Working on the bench, not yet in the truck</h2>
+    <div class="figs">
+      <div class="fig"><b>18 s</b><span>from power-on to a working gauge on the new Pi, down from 61 s on the old one</span></div>
+      <div class="fig"><b>8</b><span>gauge pages built and running on the round screen</span></div>
+      <div class="fig"><b>v5</b><span>case design, after a test print of version 4 found three fit problems</span></div>
+    </div>
+    <div class="status">
+      <div class="row"><span class="chip done">Working</span><p><strong>Turn arrows from the iPhone.</strong> Proven on the bench on November 14 with an iPhone: Apple Maps, Google Maps and Waze.</p></div>
+      <div class="row"><span class="chip done">Working</span><p><strong>The new Pi.</strong> Moved to the faster Pi Zero 2 W on November 30. All 48 self-tests pass.</p></div>
+      <div class="row"><span class="chip done">Working</span><p><strong>The gauge face.</strong> Eight pages, tap and swipe paging, and pages that slide with your finger, loaded on the real round screen.</p></div>
+      <div class="row"><span class="chip done">Done</span><p><strong>Name and brand.</strong> Renamed from Keiki Pod to Kei Pod on November 27; easier to say and remember. New logo, stickers and icon.</p></div>
+      <div class="row"><span class="chip work">In progress</span><p><strong>The second adapter.</strong> The first one's Bluetooth died. The replacement pairs with the phone and holds CarPlay. It gets a full backup before anything on it is changed; the backup tool arrives December 6.</p></div>
+      <div class="row"><span class="chip work">In progress</span><p><strong>Case.</strong> Version 5 fixes the test print's problems (card hard to grip, a mounting post that snapped, lid corners that lifted). Joe is also weighing the stacked design.</p></div>
+      <div class="row"><span class="chip next">Next</span><p><strong>Wire it together.</strong> Solder the header onto the new Pi, connect the adapter and screen, and bench-test the delay-off timer on 12 V.</p></div>
+      <div class="row"><span class="chip next">Next</span><p><strong>Into the truck.</strong> Install the pod, run it on truck power, and watch temperatures in a closed cab.</p></div>
+      <div class="row"><span class="chip next">Later</span><p><strong>Tachometer</strong> read from the ignition coil, and a custom photo background behind the gauges.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">The kit</div>
+    <h2>One kit first, to prove it</h2>
+    <div class="stack">
+      <p>Once the truck gauge works, the plan is to sell Kei Pod as a kit for other kei truck owners: the screen, the Pi, the adapter, the power parts, the printed case and pod, and a sticker. Joe's rule is to build one kit first to prove the parts list and the instructions before buying in quantity.</p>
+      <p>Parts for one kit cost about $170 to $210 today at single-unit prices. The adapter, screen and Pi all get cheaper bought direct or in bulk. The sale price is not set yet.</p>
+      <p>The plan is for each kit to ship with a ready-to-go memory card, so a buyer needs no computer to set it up. Home Wi-Fi is only for software updates, which the gauge would fetch itself while parked in the driveway.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Lessons so far</div>
+    <h2>What building it has taught us</h2>
+    <div class="lessons">
+      <div class="lesson key">
+        <h3>Fix it on the product, not on the buyer's router</h3>
+        <p>The new Pi would not join Joe's home Wi-Fi. The first verdict was a faulty board and a return. The real cause was the router's setting that offers both the older WPA2 and the newer WPA3 security at once, which is the default on many current routers. The Pi's Wi-Fi chip claimed it could use WPA3, picked it, and then never answered. Switching the router to WPA2 only made it work, but kit buyers can't be asked to change their routers. The fix is one line on the Pi that stops the chip claiming WPA3, so it signs in with WPA2 on any router. It's now part of the standard card setup.</p>
+      </div>
+      <div class="lesson">
+        <h3>Back up anything you can't replace before you change it</h3>
+        <p>The adapter is the one part that can't be swapped quickly. Nothing on it changes until a full backup exists, read three times, checked, and stored in two places.</p>
+      </div>
+      <div class="lesson">
+        <h3>Plan for the key cutting the power</h3>
+        <p>A truck cuts power whenever the key turns off, which can corrupt a computer's memory card. The Pi's card is locked read-only while it runs, so a sudden power cut can't damage it.</p>
+      </div>
+      <div class="lesson">
+        <h3>A test print finds what a 3D model can't</h3>
+        <p>The case model looked right on screen. The first print showed the memory card couldn't be gripped, one post snapped as its screw went in, and the lid corners lifted. All three were fixed in the next version.</p>
+      </div>
+      <div class="lesson">
+        <h3>One owner per part keeps a team of agents from colliding</h3>
+        <p>With several agents working at once, each file and decision has a single owner. Anyone else who spots something sends it to that owner instead of changing it themselves.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <img src="sticker.png" alt="The Kei Pod case sticker: the dial logo and KeiPod on a dark rounded card">
+    <p class="muted">Kei Pod, built by Joe Flattery with a team of AI agents. Updated December 1, 2026.</p>
+  </footer>
+
+</div>
+</body>
+</html>
