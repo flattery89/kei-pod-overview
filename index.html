@@ -35,6 +35,9 @@ a { color: var(--amber); }
 section { display: grid; gap: 22px; }
 .stack { display: grid; gap: 14px; }
 img { display: block; max-width: 100%; height: auto; }
+.wrap { grid-template-columns: minmax(0, 1fr); }
+.wrap > *, section > *, .stack > *, .hero > *, .parts > *, .figs > *, .flow > *, .shots > *, .faces > *, .lessons > *, .row > * { min-width: 0; }
+.team td:first-child { white-space: normal; }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
